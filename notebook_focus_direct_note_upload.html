@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isha Dua · Notebook</title>
+<meta name="description" content="Isha Dua's personal digital notebook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#f3efff;--soft:#b7add6;--paper:#04030c;--card:rgba(24,18,52,.62);--line:rgba(184,160,255,.22);
+  --plum:#c4a1ff;--rose:#ff7ac6;--marigold:#ffd27a;--teal:#6ff3e3;--sky:#7fb0ff;
+  --display:"Cormorant Garamond",Georgia,serif;
+  --body:"Plus Jakarta Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);
+  --lift:0 24px 60px rgba(0,0,0,.6),0 0 34px rgba(150,104,255,.35),inset 0 1px 0 rgba(255,255,255,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--paper)}
+body{font-family:var(--body);color:var(--ink);line-height:1.6;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:rgba(7,5,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;align-items:center;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+.brand{font:700 1.6rem var(--display);margin-right:auto;color:var(--plum);text-shadow:0 0 18px rgba(196,161,255,.8)}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.9rem}
+nav a:hover{color:var(--rose)}
+button,.btn{font:600 .85rem var(--body);border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:99px;padding:8px 16px;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.primary{background:linear-gradient(110deg,#6a3df0,#c4409f,#e8793f);background-size:180% 100%;color:#fff;border-color:transparent;box-shadow:0 0 22px rgba(170,90,255,.45)}
+.primary:hover{background-position:100% 0;box-shadow:0 0 34px rgba(255,122,198,.6)}
+.danger{color:#ff97b4}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.kicker{font:600 .72rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--rose)}
+.kicker::before{content:"\2726  ";color:var(--marigold)}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-shadow:0 0 30px rgba(160,130,255,.35)}
+h1{font-size:clamp(3.2rem,9vw,6.4rem);font-weight:700;letter-spacing:-.01em;margin:8px 0}
+h1 em{color:transparent;background-image:linear-gradient(100deg,#ff7ac6,#ffd27a,#6ff3e3,#c4a1ff,#ff7ac6);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;padding-right:.08em;animation:shimmer 9s linear infinite;filter:drop-shadow(0 0 22px rgba(196,120,255,.55));text-shadow:none}
+h2{font-size:clamp(2.1rem,5vw,3.1rem);margin:4px 0 22px}
+section{padding:56px 0;scroll-margin-top:60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.2,.7,.3,1),box-shadow .3s;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card.lift:hover{transform:translateY(-6px);box-shadow:var(--lift);border-color:rgba(196,161,255,.6)}
+.header-bar{padding:48px 0 12px}
+.header-bar .tagline{font:italic 500 1.45rem/1.35 var(--display);color:var(--soft);max-width:44ch;margin-top:10px}
+.dropzone{border:1.5px dashed rgba(196,161,255,.45);border-radius:20px;padding:20px 24px;margin-bottom:16px;background:rgba(19,14,44,.52);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;transition:border-color .2s,background .2s,box-shadow .2s}
+.dropzone.dragover{border-color:var(--teal);background:rgba(36,24,78,.82);box-shadow:0 0 28px rgba(111,243,227,.22)}
+.dropzone strong{display:block;font-size:1rem;color:var(--ink)}
+.dropzone span{font-size:.85rem;color:var(--soft)}
+input,textarea{font:inherit;color:inherit;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(6,4,18,.7)}
+input::placeholder,textarea::placeholder{color:#8f86ad}
+textarea{resize:vertical;min-height:90px}
+label{display:block;font-weight:600;font-size:.82rem;margin:12px 0 4px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools input{flex:1;min-width:200px;border-radius:99px}
+.chip{font:600 .72rem var(--mono);padding:4px 12px;border-radius:99px;border:0;background:rgba(196,161,255,.14);color:var(--plum)}
+.chip[aria-pressed=true]{background:var(--plum);color:#130a2b;box-shadow:0 0 16px rgba(196,161,255,.7)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;margin-top:22px}
+.note{padding:24px;display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);position:relative;overflow:hidden}
+.note::before{background:var(--c);box-shadow:0 0 18px 2px var(--c)}
+.note h3{font-size:1.75rem}
+.note h3 button{all:unset;cursor:pointer;display:inline}
+.note h3 button:focus-visible{outline:3px solid var(--sky)}
+.note p{color:var(--soft);font-size:.92rem;overflow-wrap:anywhere}
+.note footer{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.meta{font:400 .72rem var(--mono);color:var(--soft)}
+dialog{margin:auto;border:1px solid var(--line);border-radius:24px;padding:0;width:min(760px,94vw);max-height:90vh;box-shadow:var(--lift);color:var(--ink);background:linear-gradient(160deg,#171036,#0a0719)}
+dialog::backdrop{background:rgba(2,1,8,.75);backdrop-filter:blur(4px)}
+.pad{padding:clamp(20px,5vw,44px)}
+.prose{font-size:1.02rem;overflow-wrap:anywhere;margin:20px 0}
+.prose>*{margin-bottom:1em}
+.prose h1{font-size:2.4rem}.prose h2{font-size:2rem;margin-bottom:.5em}.prose h3{font-size:1.6rem}
+.prose>p:first-of-type::first-letter{float:left;font:700 4.6em/.8 var(--display);padding:.08em .12em 0 0;color:var(--rose)}
+.prose blockquote{position:relative;font:italic 500 1.45rem/1.4 var(--display);color:#e6d8ff;background:linear-gradient(100deg,rgba(139,92,246,.2),rgba(255,122,198,.09));border-left:5px solid var(--marigold);border-radius:0 18px 18px 0;padding:22px 24px 22px 60px}
+.prose blockquote::before{content:"\201C";position:absolute;left:16px;top:6px;font:700 4rem var(--display);color:var(--marigold)}
+.prose ul,.prose ol{padding-left:1.4em}
+.prose code{font:.85em var(--mono);background:rgba(196,161,255,.16);padding:2px 6px;border-radius:6px}
+.prose pre{background:#030208;border:1px solid var(--line);color:#fdf1ff;padding:18px;border-radius:14px;overflow:auto}
+.prose pre code{background:none;padding:0}
+.prose a{color:var(--sky)}
+.prose hr{border:0;border-top:2px dotted var(--line)}
+.comments{display:grid;grid-template-columns:1fr 1.4fr;gap:28px;align-items:start}
+.comment{padding:18px 20px;margin-bottom:14px}
+.comment p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 10px}
+.replies{margin-left:18px;border-left:3px solid var(--line);padding-left:14px}
+.small{font-size:.75rem;padding:4px 12px}
+.hint{font-size:.82rem;color:var(--soft);margin-top:10px}
+.publish{padding:32px;background:linear-gradient(120deg,rgba(40,24,84,.7),rgba(20,14,44,.6))}
+.publish ol{padding-left:1.3em;margin:14px 0 20px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f3efff;color:#130a2b;padding:10px 20px;border-radius:99px;font-size:.85rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20;max-width:92vw;text-align:center;box-shadow:var(--lift)}
+#toast.show{opacity:1}
+body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2rem var(--display)}
+/* Starfield canvas and ambient nebula layers */
+#sky,.nebula{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#sky{width:100%;height:100%}
+.nebula{z-index:-2;background:
+  radial-gradient(55vmax 40vmax at 8% 12%,rgba(122,60,220,.34),transparent 70%),
+  radial-gradient(45vmax 35vmax at 92% 26%,rgba(20,150,190,.24),transparent 70%),
+  radial-gradient(50vmax 40vmax at 72% 92%,rgba(214,60,150,.22),transparent 70%),
+  radial-gradient(70vmax 18vmax at 45% 55%,rgba(110,90,200,.14),transparent 70%)}
+@keyframes shimmer{to{background-position:250% 0}}
+@media(max-width:760px){
+  .comments{grid-template-columns:1fr}
+  section{padding:36px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+  h1 em{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="nebula" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<!-- Sticky navigation -->
+<nav>
+  <div class="wrap">
+    <span class="brand">Isha Dua</span>
+    <a href="#notebook">Notebook</a>
+    <a href="#guestbook">Comments</a>
+    <a href="#publish">Publish</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- Notebook header -->
+  <header class="header-bar">
+    <div class="kicker">Digital notebook</div>
+    <h1>Isha <em>Dua</em></h1>
+    <p class="tagline" id="tagline"></p>
+  </header>
+
+  <!-- Notebook section -->
+  <section id="notebook">
+    <div class="kicker">Thoughts, drafts, things learned</div>
+    <h2>Notebook</h2>
+
+    <!-- Drag-and-drop and quick text upload bar -->
+    <div class="dropzone" id="dropzone" role="region" aria-label="Drop note files here">
+      <div>
+        <strong>Drop .md, .txt, or .json notes here</strong>
+        <span>Or pick files / paste raw text directly without editing HTML.</span>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" data-act="new-note">New note</button>
+        <button type="button" data-act="paste-note">Paste raw note</button>
+        <button type="button" data-act="import">Upload .md / .txt / .json</button>
+        <input type="file" id="noteFile" accept=".md,.markdown,.txt,.json" multiple hidden>
+      </div>
+    </div>
+
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search titles, text and tags" aria-label="Search notes">
+    </div>
+    <div class="row" id="tags"></div>
+    <div class="grid" id="notes"></div>
+  </section>
+
+  <!-- Guestbook & threaded reader comments -->
+  <section id="guestbook">
+    <div class="kicker">Say hello</div>
+    <h2>Reader comments</h2>
+    <div class="comments">
+      <form class="card pad" id="commentForm" style="padding:24px">
+        <label for="cName">Your name</label>
+        <input id="cName" required maxlength="60" placeholder="Enter your name">
+        <label for="cText">Comment</label>
+        <textarea id="cText" required maxlength="1500" placeholder="Leave a note or question..."></textarea>
+        <p style="margin-top:12px">
+          <button type="submit" class="primary">Post comment</button>
+        </p>
+        <p class="hint">New comments are saved in your own browser only. Other visitors see them only after the site owner exports and republishes.</p>
+      </form>
+      <div id="comments"></div>
+    </div>
+  </section>
+
+  <!-- GitHub Pages export & backup -->
+  <section id="publish">
+    <div class="card publish">
+      <div class="kicker">Keep your changes</div>
+      <h2>Publish to GitHub Pages</h2>
+      <p>Edits are saved in this browser. To make them public:</p>
+      <ol>
+        <li>Click <b>Export index.html</b>.</li>
+        <li>Open your <code>duaisha.github.io</code> repository and choose <b>Add file → Upload files</b>.</li>
+        <li>Upload the file, keeping the name <code>index.html</code>, then commit.</li>
+      </ol>
+      <div class="row">
+        <button type="button" class="primary" data-act="export">Export index.html</button>
+        <button type="button" data-act="backup">Back up notes (.json)</button>
+        <button type="button" class="danger" data-act="discard">Discard local edits</button>
+      </div>
+      <p class="hint">Everything in the export is public, including your notes and comments.</p>
+    </div>
+  </section>
+</main>
+
+<footer>Made with care · Isha Dua</footer>
+
+<dialog id="modal" aria-label="Dialog"></dialog>
+<div id="toast" role="status"></div>
+
+<!-- Embedded initial state -->
+<script type="application/json" id="site-data">{"version":1,"tagline":"A quiet space for notes, drafts, and things learned along the way.","notes":[{"id":"n1","title":"Welcome to my notebook","tags":["welcome","guide"],"pinned":true,"date":"2026-12-16","body":"This is a starter note. Open **Edit** to rewrite it, or delete it once you have notes of your own.\n\n> A notebook is a place to think before you are sure.\n\n## What you can do\n- Drag and drop `.md`, `.txt`, or `.json` files directly onto the page\n- Paste raw text or Markdown in one click\n- Add tags, pin favourites, and export `index.html`"},{"id":"n2","title":"Reading list","tags":["books"],"pinned":false,"date":"2026-12-16","body":"A starter page for books, essays and articles worth returning to.\n\n1. Add a title\n2. Note why it mattered\n3. Copy a favourite line as a blockquote"},{"id":"n3","title":"Ideas to explore","tags":["ideas"],"pinned":false,"date":"2026-12-16","body":"Half-formed ideas belong here. Write them down first and judge them later.\n\n> Start small, then keep going."}],"comments":[{"id":"c1","parent":null,"name":"Aarav","date":"2026-12-16","text":"Love the starfield backdrop and how calm the reading view feels."},{"id":"c2","parent":"c1","name":"Isha Dua","date":"2026-12-16","text":"Thank you! Wanted a quiet place to keep drafts without noise."}]}</script>
+
+<script>
+(() => {
+"use strict";
+// Capture initial HTML source before DOM rendering mutates dynamic containers
+const SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML;
+const published = JSON.parse(document.getElementById("site-data").textContent);
+const KEY = "isha-notebook";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const copy = o => JSON.parse(JSON.stringify(o));
+
+// Safe localStorage reader
+function read(k){
+  try { return JSON.parse(localStorage.getItem(k)); }
+  catch { return null; }
+}
+
+let saved = read(KEY);
+if (saved && saved.base !== published.version) {
+  try { localStorage.setItem(KEY + "-previous", JSON.stringify(saved)); } catch {}
+  saved = { comments: saved.comments, removed: saved.removed };
+}
+
+const state = {
+  tagline: saved?.tagline ?? published.tagline ?? "A quiet space for notes, drafts, and things learned along the way.",
+  notes: copy(saved?.notes ?? published.notes),
+  removed: saved?.removed ?? [],
+  comments: []
+};
+
+// Merge published and local comments while honoring deletions
+const byId = new Map();
+[...(published.comments || []), ...(saved?.comments || [])].forEach(c => byId.set(c.id, c));
+state.comments = [...byId.values()].filter(c => !state.removed.includes(c.id));
+
+// Toast notification helper
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+// Persist current state to localStorage
+function save(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ base: published.version, ...state }));
+    return true;
+  } catch {
+    toast("Couldn't save in this browser. Export now to keep your changes.");
+    return false;
+  }
+}
+
+// Lightweight inline Markdown formatter
+function inline(t){
+  const codes = [];
+  t = esc(t.replace(/\u0000/g,"")).replace(/`([^`]+)`/g, (_,c) => "\u0000" + (codes.push(c)-1) + "\u0000");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+  return t.replace(/\u0000(\d+)\u0000/g, (_,i) => "<code>" + codes[i] + "</code>");
+}
+
+// Lightweight block Markdown parser
+function md(src){
+  const L = String(src).replace(/\r/g,"").split("\n"), out = [];
+  const special = /^(#{1,6}\s|>|```|\s*[-*+]\s|\s*\d+\.\s|(-{3,}|\*{3,})\s*$)/;
+  let i = 0;
+  const take = re => { const a = []; while (i < L.length && re.test(L[i])) a.push(L[i++].replace(re,"")); return a; };
+  while (i < L.length) {
+    const l = L[i]; let m;
+    if (!l.trim()) i++;
+    else if (l.startsWith("```")) { i++; const a = []; while (i < L.length && !L[i].startsWith("```")) a.push(L[i++]); i++; out.push("<pre><code>"+esc(a.join("\n"))+"</code></pre>"); }
+    else if ((m = l.match(/^(#{1,6})\s+(.*)/))) { const n = Math.min(m[1].length,3); out.push(`<h${n}>${inline(m[2])}</h${n}>`); i++; }
+    else if (/^(-{3,}|\*{3,})\s*$/.test(l)) { out.push("<hr>"); i++; }
+    else if (l.startsWith(">")) out.push("<blockquote>"+take(/^>\s?/).map(inline).join("<br>")+"</blockquote>");
+    else if (/^\s*[-*+]\s/.test(l)) out.push("<ul>"+take(/^\s*[-*+]\s+/).map(x=>"<li>"+inline(x)+"</li>").join("")+"</ul>");
+    else if (/^\s*\d+\.\s/.test(l)) out.push("<ol>"+take(/^\s*\d+\.\s+/).map(x=>"<li>"+inline(x)+"</li>").join("")+"</ol>");
+    else { const a = [L[i++]]; while (i < L.length && L[i].trim() && !special.test(L[i])) a.push(L[i++]); out.push("<p>"+inline(a.join(" "))+"</p>"); }
+  }
+  return out.join("");
+}
+
+let query = "", tag = "";
+const COLORS = ["#ff7ac6","#6ff3e3","#ffd27a","#c4a1ff","#7fb0ff"];
+
+// Render header tagline
+function renderHeader(){
+  $("#tagline").textContent = state.tagline || "";
+}
+
+// Render tag filter chips and filtered/sorted note cards
+function renderNotes(){
+  const all = [...new Set(state.notes.flatMap(n => n.tags))].sort();
+  if (!all.includes(tag)) tag = "";
+  $("#tags").innerHTML = ["",...all].map(t =>
+    `<button type="button" class="chip" data-act="tag" data-tag="${esc(t)}" aria-pressed="${t===tag}">${t ? "#"+esc(t) : "All"}</button>`
+  ).join("");
+  const q = query.toLowerCase();
+  const list = state.notes
+    .filter(n => (!tag || n.tags.includes(tag)) && (n.title+" "+n.body+" "+n.tags.join(" ")).toLowerCase().includes(q))
+    .sort((a,b) => b.pinned - a.pinned || b.date.localeCompare(a.date));
+  $("#notes").innerHTML = list.map(n => {
+    const text = n.body.replace(/[#>*`_]|^\s*(-|\d+\.)\s/gm,"").replace(/\s+/g," ").trim();
+    const color = COLORS[[...n.id].reduce((s,c)=>s+c.charCodeAt(0),0) % COLORS.length];
+    return `<article class="card lift note" style="--c:${color}" data-id="${esc(n.id)}">
+      <div class="meta">${n.pinned ? "📌 Pinned · " : ""}${esc(n.date)}</div>
+      <h3><button type="button" data-act="open">${esc(n.title)}</button></h3>
+      <p>${esc(text.slice(0,130))}${text.length>130?"…":""}</p>
+      <div class="row">${n.tags.map(t=>`<span class="chip">#${esc(t)}</span>`).join("")}</div>
+      <footer>
+        <button type="button" class="small primary" data-act="open">Read</button>
+        <button type="button" class="small" data-act="pin">${n.pinned?"Unpin":"Pin"}</button>
+        <button type="button" class="small" data-act="edit-note">Edit</button>
+        <button type="button" class="small danger" data-act="del-note">Delete</button>
+      </footer>
+    </article>`;
+  }).join("") || '<p class="hint">No notes match. Clear the search or add a new note.</p>';
+}
+
+// Render threaded comments recursively
+function commentHTML(c){
+  const kids = state.comments.filter(x => x.parent === c.id);
+  return `<div class="card comment" data-id="${esc(c.id)}">
+    <b>${esc(c.name)}</b> <span class="meta">${esc(c.date)}</span>
+    <p>${esc(c.text)}</p>
+    <div class="row">
+      <button type="button" class="small" data-act="reply">Reply</button>
+      <button type="button" class="small danger" data-act="del-comment">Delete</button>
+    </div>
+  </div>${kids.length ? `<div class="replies">${kids.map(commentHTML).join("")}</div>` : ""}`;
+}
+
+function renderComments(){
+  $("#comments").innerHTML = state.comments.filter(c => !c.parent).map(commentHTML).join("") || '<p class="hint">No comments yet. Be the first to write one.</p>';
+}
+
+// Dialog modal helpers with graceful fallback if showModal is unsupported
+const modal = $("#modal");
+function show(html){
+  modal.innerHTML = `<div class="pad">${html}</div>`;
+  try {
+    if (!modal.open) modal.showModal();
+  } catch {
+    modal.setAttribute("open", "");
+  }
+  modal.scrollTop = 0;
+}
+function closeModal(){
+  try { modal.close(); } catch { modal.removeAttribute("open"); }
+}
+
+function noteEditor(n){
+  show(`<h2>${n ? "Edit note" : "New note"}</h2><form id="noteForm" data-id="${esc(n?.id ?? "")}">
+    <label for="nTitle">Title</label><input id="nTitle" required value="${esc(n?.title ?? "")}">
+    <label for="nTags">Tags (comma separated)</label><input id="nTags" value="${esc(n?.tags.join(", ") ?? "")}">
+    <label for="nBody">Note (Markdown)</label><textarea id="nBody" rows="12">${esc(n?.body ?? "")}</textarea>
+    <p class="row" style="margin-top:18px"><button type="submit" class="primary">Save note</button><button type="button" data-act="close">Cancel</button></p></form>`);
+}
+
+function pasteNoteModal(){
+  show(`<h2>Paste raw note or Markdown</h2><p class="hint" style="margin-top:0">Paste text directly. If the first line starts with <code># Title</code>, it becomes the note title automatically.</p><form id="pasteForm">
+    <label for="pTitle">Title (optional if starting with # Heading)</label><input id="pTitle" placeholder="Untitled note">
+    <label for="pTags">Tags (comma separated)</label><input id="pTags" placeholder="notes, draft">
+    <label for="pRaw">Raw text / Markdown</label><textarea id="pRaw" rows="12" required placeholder="# My Note Title\n\nWrite or paste your note content here..."></textarea>
+    <p class="row" style="margin-top:18px"><button type="submit" class="primary">Add note</button><button type="button" data-act="close">Cancel</button></p></form>`);
+}
+
+function reader(n){
+  show(`<div class="meta">${esc(n.date)} ${n.tags.map(t=>"#"+esc(t)).join(" ")}</div><h2>${esc(n.title)}</h2><div class="prose">${md(n.body)}</div><button type="button" data-act="close">Close</button>`);
+}
+
+// Note import helpers (.md, .markdown, .txt, .json)
+const cleanTags = t => [...new Set((Array.isArray(t) ? t : String(t ?? "").split(",")).map(x => String(x).trim().replace(/^#/,"").toLowerCase()).filter(Boolean))];
+function toNote(o, fallback){
+  if (!o || typeof o !== "object") return null;
+  const body = String(o.body ?? o.content ?? o.text ?? "");
+  if (!o.title && !body) return null;
+  return {
+    id: uid(),
+    title: String(o.title || fallback),
+    body,
+    tags: cleanTags(o.tags),
+    pinned: o.pinned === true,
+    date: /^\d{4}-\d\d-\d\d/.test(o.date) ? o.date.slice(0,10) : today()
+  };
+}
+
+function parseRawTextNote(rawText, explicitTitle, tagsInput){
+  const text = String(rawText ?? "").replace(/\r/g,"");
+  const h = text.match(/^\s*#\s+(.+)\n?/);
+  const title = (explicitTitle || "").trim() || (h ? h[1].trim() : "") || "Quick note";
+  const body = h && !(explicitTitle || "").trim() ? text.slice(h[0].length).trim() : text.trim();
+  return toNote({ title, body, tags: cleanTags(tagsInput) }, "Quick note");
+}
+
+async function importFiles(files){
+  let added = 0; const bad = [];
+  for (const f of files) {
+    try {
+      const text = await f.text(), name = f.name.replace(/\.[^.]+$/,"");
+      let items;
+      if (/\.json$/i.test(f.name)) {
+        const j = JSON.parse(text);
+        items = (Array.isArray(j) ? j : Array.isArray(j.notes) ? j.notes : [j]).map(o => toNote(o,name)).filter(Boolean);
+      } else {
+        const h = text.match(/^\s*#\s+(.+)\r?\n?/);
+        items = [toNote({ title: h ? h[1].trim() : name, body: h ? text.slice(h[0].length).trim() : text }, name)];
+      }
+      if (!items.length) throw new Error("Empty note import");
+      state.notes.push(...items); added += items.length;
+    } catch { bad.push(f.name); }
+  }
+  save(); renderNotes();
+  toast(`Added ${added} note${added===1?"":"s"}` + (bad.length ? `. Couldn't read: ${bad.join(", ")}` : ""));
+}
+
+// File download and site export helpers
+function download(name, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportSite(){
+  const data = { version: Date.now(), tagline: state.tagline, notes: state.notes, comments: state.comments };
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const html = SOURCE.replace(/(<script type="application\/json" id="site-data">)[\s\S]*?(<\/script>)/, (_,a,b) => a + json + b);
+  download("index.html", html, "text/html");
+  toast("Exported. Upload index.html to your repository.");
+}
+
+// Event delegation for action buttons
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const id = b.closest("[data-id]")?.dataset.id;
+  const note = state.notes.find(n => n.id === id);
+  switch (b.dataset.act) {
+    case "close": closeModal(); break;
+    case "new-note": noteEditor(); break;
+    case "paste-note": pasteNoteModal(); break;
+    case "import": $("#noteFile").click(); break;
+    case "tag": tag = b.dataset.tag; renderNotes(); break;
+    case "open": if (note) reader(note); break;
+    case "pin": if (note) { note.pinned = !note.pinned; save(); renderNotes(); toast(note.pinned ? "Note pinned" : "Note unpinned"); } break;
+    case "edit-note": if (note) noteEditor(note); break;
+    case "del-note":
+      if (note) {
+        state.notes = state.notes.filter(n => n !== note);
+        save(); renderNotes();
+        toast(`Deleted "${note.title}"`);
+      }
+      break;
+    case "reply": {
+      const box = b.closest(".comment");
+      if (box && !box.querySelector("form")) {
+        box.insertAdjacentHTML("beforeend", `<form class="reply"><label>Your name<input name="name" required maxlength="60" placeholder="Your name"></label><label>Reply<textarea name="text" required maxlength="1500" placeholder="Write a reply..."></textarea></label><div class="row" style="margin-top:8px"><button type="submit" class="small primary">Post reply</button><button type="button" class="small" data-act="cancel-reply">Cancel</button></div></form>`);
+      }
+      box?.querySelector("form input")?.focus();
+      break;
+    }
+    case "cancel-reply": {
+      b.closest("form.reply")?.remove();
+      break;
+    }
+    case "del-comment": {
+      if (!id) break;
+      const gone = [id];
+      for (let i = 0; i < gone.length; i++) {
+        state.comments.filter(c => c.parent === gone[i]).forEach(c => gone.push(c.id));
+      }
+      state.removed.push(...gone);
+      state.comments = state.comments.filter(c => !gone.includes(c.id));
+      save(); renderComments();
+      toast("Comment removed");
+      break;
+    }
+    case "export": exportSite(); break;
+    case "backup": download("notes-backup.json", JSON.stringify({notes: state.notes}, null, 2), "application/json"); toast("Notes backup downloaded"); break;
+    case "discard":
+      try { localStorage.removeItem(KEY); } catch {}
+      state.tagline = published.tagline ?? "A quiet space for notes, drafts, and things learned along the way.";
+      state.notes = copy(published.notes);
+      state.removed = [];
+      state.comments = copy(published.comments || []);
+      renderHeader(); renderNotes(); renderComments();
+      toast("Local edits discarded");
+      break;
+  }
+});
+
+function addComment(name, text, parent){
+  name = String(name || "").trim();
+  text = String(text || "").trim();
+  if (!name || !text) return false;
+  state.comments.push({ id: uid(), parent: parent || null, name, text, date: today() });
+  save(); renderComments();
+  toast(parent ? "Reply posted" : "Comment posted");
+  return true;
+}
+
+// Form submission handlers
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === "noteForm") {
+    const title = $("#nTitle").value.trim();
+    if (!title) return toast("Give the note a title");
+    const fields = { title, tags: cleanTags($("#nTags").value), body: $("#nBody").value };
+    const n = state.notes.find(x => x.id === f.dataset.id);
+    if (n) {
+      Object.assign(n, fields);
+      toast("Note updated");
+    } else {
+      state.notes.push({ id: uid(), pinned: false, date: today(), ...fields });
+      toast("Note created");
+    }
+    save(); renderNotes(); closeModal();
+  } else if (f.id === "pasteForm") {
+    const note = parseRawTextNote($("#pRaw").value, $("#pTitle").value, $("#pTags").value);
+    if (!note || !note.body) return toast("Paste some note text first");
+    state.notes.push(note);
+    save(); renderNotes(); closeModal();
+    toast(`Added "${note.title}"`);
+  } else if (f.id === "commentForm") {
+    if (addComment($("#cName").value, $("#cText").value, null)) f.reset();
+  } else if (f.classList.contains("reply")) {
+    const d = new FormData(f);
+    if (addComment(d.get("name"), d.get("text"), f.closest("[data-id]")?.dataset.id)) f.remove();
+  }
+});
+
+// Drag-and-drop support directly on the dropzone
+const dropzone = $("#dropzone");
+["dragenter", "dragover"].forEach(ev => {
+  dropzone.addEventListener(ev, e => {
+    e.preventDefault();
+    dropzone.classList.add("dragover");
+  });
+});
+["dragleave", "drop"].forEach(ev => {
+  dropzone.addEventListener(ev, e => {
+    e.preventDefault();
+    if (ev === "dragleave" && dropzone.contains(e.relatedTarget)) return;
+    dropzone.classList.remove("dragover");
+  });
+});
+dropzone.addEventListener("drop", e => {
+  const files = [...(e.dataTransfer?.files || [])];
+  if (files.length) importFiles(files);
+});
+
+$("#search").addEventListener("input", e => { query = e.target.value; renderNotes(); });
+$("#noteFile").addEventListener("change", e => { importFiles([...e.target.files]); e.target.value = ""; });
+
+renderHeader();
+renderNotes();
+renderComments();
+
+// Animated starfield and shooting star canvas
+const sky = $("#sky"), g = sky.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let W = 0, H = 0, stars = [], meteor = null;
+
+function size(){
+  const r = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  sky.width = Math.max(1, Math.round(W*r));
+  sky.height = Math.max(1, Math.round(H*r));
+  g.setTransform(r,0,0,r,0,0);
+  stars = Array.from({length: Math.min(420, Math.round(W*H/3200))}, () => ({
+    x: Math.random()*W,
+    y: Math.random()*H,
+    s: Math.random() ** 3 * 1.7 + .35,
+    p: Math.random()*6.3,
+    v: .4 + Math.random()*1.6,
+    c: ["#fff","#fff","#cfe0ff","#ffe3b8","#e5ccff"][Math.random()*5|0]
+  }));
+  draw(0);
+}
+
+function draw(ms){
+  const t = ms/1000;
+  g.clearRect(0,0,W,H);
+  for (const s of stars) {
+    const y = ((s.y - t*s.s*2) % H + H) % H;
+    g.globalAlpha = .55 + .45*Math.sin(t*s.v + s.p);
+    g.fillStyle = s.c;
+    g.beginPath(); g.arc(s.x, y, s.s, 0, Math.PI*2); g.fill();
+    if (s.s > 1.5) {
+      g.globalAlpha *= .2;
+      g.beginPath(); g.arc(s.x, y, s.s*3.5, 0, Math.PI*2); g.fill();
+    }
+  }
+  if (!meteor && ms && Math.random() < .004) {
+    meteor = { x: Math.random()*W*.8 + W*.2, y: Math.random()*H*.4, t };
+  }
+  if (meteor) {
+    const a = t - meteor.t, x = meteor.x - a*600, y = meteor.y + a*300;
+    const line = g.createLinearGradient(x, y, x+140, y-70);
+    line.addColorStop(0,"#fff");
+    line.addColorStop(1,"rgba(160,130,255,0)");
+    g.globalAlpha = Math.max(0, 1 - a);
+    g.strokeStyle = line;
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x+140,y-70); g.stroke();
+    if (a > 1) meteor = null;
+  }
+  g.globalAlpha = 1;
+}
+
+let frame;
+function loop(ms){ draw(ms); frame = requestAnimationFrame(loop); }
+function motion(){
+  cancelAnimationFrame(frame);
+  meteor = null;
+  if (still.matches) draw(0);
+  else frame = requestAnimationFrame(loop);
+}
+
+window.addEventListener("resize", size);
+still.addEventListener("change", motion);
+size();
+motion();
+})();
+</script>
+</body>
+</html>
