@@ -66,6 +66,9 @@ label{display:block;font-weight:600;font-size:.82rem;margin:12px 0 4px}
 .note p{color:var(--soft);font-size:.92rem;overflow-wrap:anywhere}
 .note footer{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
 .meta{font:400 .72rem var(--mono);color:var(--soft)}
+/* Floating orbit accent */
+.orbit{display:inline-block;width:36px;height:14px;border:1.5px solid rgba(255,210,122,.55);border-radius:50%;transform:rotate(-16deg);vertical-align:middle;margin-left:10px;position:relative;box-shadow:0 0 14px rgba(196,161,255,.25)}
+.orbit i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--marigold);box-shadow:0 0 12px 3px rgba(255,210,122,.75);offset-path:ellipse(50% 50% at 50% 50%);animation:orbit 9s linear infinite;left:0;top:0}
 dialog{margin:auto;border:1px solid var(--line);border-radius:24px;padding:0;width:min(760px,94vw);max-height:90vh;box-shadow:var(--lift);color:var(--ink);background:linear-gradient(160deg,#171036,#0a0719)}
 dialog::backdrop{background:rgba(2,1,8,.75);backdrop-filter:blur(4px)}
 .pad{padding:clamp(20px,5vw,44px)}
@@ -101,13 +104,14 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
   radial-gradient(50vmax 40vmax at 72% 92%,rgba(214,60,150,.22),transparent 70%),
   radial-gradient(70vmax 18vmax at 45% 55%,rgba(110,90,200,.14),transparent 70%)}
 @keyframes shimmer{to{background-position:250% 0}}
+@keyframes orbit{to{offset-distance:100%}}
 @media(max-width:760px){
   .comments{grid-template-columns:1fr}
   section{padding:36px 0}
 }
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;scroll-behavior:auto!important}
-  h1 em{animation:none}
+  h1 em,.orbit i{animation:none}
 }
 </style>
 </head>
@@ -121,7 +125,6 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
     <span class="brand">Isha Dua</span>
     <a href="#notebook">Notebook</a>
     <a href="#guestbook">Comments</a>
-    <a href="#publish">Publish</a>
   </div>
 </nav>
 
@@ -129,7 +132,7 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
   <!-- Notebook header -->
   <header class="header-bar">
     <div class="kicker">Digital notebook</div>
-    <h1>Isha <em>Dua</em></h1>
+    <h1>Isha <em>Dua</em><span class="orbit" aria-hidden="true"><i></i></span></h1>
     <p class="tagline" id="tagline"></p>
   </header>
 
@@ -172,29 +175,9 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
         <p style="margin-top:12px">
           <button type="submit" class="primary">Post comment</button>
         </p>
-        <p class="hint">New comments are saved in your own browser only. Other visitors see them only after the site owner exports and republishes.</p>
+        <p class="hint">Comments added here are saved locally in your browser.</p>
       </form>
       <div id="comments"></div>
-    </div>
-  </section>
-
-  <!-- GitHub Pages export & backup -->
-  <section id="publish">
-    <div class="card publish">
-      <div class="kicker">Keep your changes</div>
-      <h2>Publish to GitHub Pages</h2>
-      <p>Edits are saved in this browser. To make them public:</p>
-      <ol>
-        <li>Click <b>Export index.html</b>.</li>
-        <li>Open your <code>duaisha.github.io</code> repository and choose <b>Add file → Upload files</b>.</li>
-        <li>Upload the file, keeping the name <code>index.html</code>, then commit.</li>
-      </ol>
-      <div class="row">
-        <button type="button" class="primary" data-act="export">Export index.html</button>
-        <button type="button" data-act="backup">Back up notes (.json)</button>
-        <button type="button" class="danger" data-act="discard">Discard local edits</button>
-      </div>
-      <p class="hint">Everything in the export is public, including your notes and comments.</p>
     </div>
   </section>
 </main>
@@ -205,13 +188,11 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
 <div id="toast" role="status"></div>
 
 <!-- Embedded initial state -->
-<script type="application/json" id="site-data">{"version":1,"tagline":"A quiet space for notes, drafts, and things learned along the way.","notes":[{"id":"n1","title":"Welcome to my notebook","tags":["welcome","guide"],"pinned":true,"date":"2026-12-16","body":"This is a starter note. Open **Edit** to rewrite it, or delete it once you have notes of your own.\n\n> A notebook is a place to think before you are sure.\n\n## What you can do\n- Drag and drop `.md`, `.txt`, or `.json` files directly onto the page\n- Paste raw text or Markdown in one click\n- Add tags, pin favourites, and export `index.html`"},{"id":"n2","title":"Reading list","tags":["books"],"pinned":false,"date":"2026-12-16","body":"A starter page for books, essays and articles worth returning to.\n\n1. Add a title\n2. Note why it mattered\n3. Copy a favourite line as a blockquote"},{"id":"n3","title":"Ideas to explore","tags":["ideas"],"pinned":false,"date":"2026-12-16","body":"Half-formed ideas belong here. Write them down first and judge them later.\n\n> Start small, then keep going."}],"comments":[{"id":"c1","parent":null,"name":"Aarav","date":"2026-12-16","text":"Love the starfield backdrop and how calm the reading view feels."},{"id":"c2","parent":"c1","name":"Isha Dua","date":"2026-12-16","text":"Thank you! Wanted a quiet place to keep drafts without noise."}]}</script>
+<script type="application/json" id="site-data">{"version":1,"tagline":"A quiet space for notes, drafts, and things learned along the way.","notes":[{"id":"n1","title":"Welcome to my notebook","tags":["welcome","guide"],"pinned":true,"date":"2026-12-16","body":"Welcome to my notebook. Use **New note**, **Paste raw note**, or drag and drop `.md`, `.txt`, or `.json` files to add entries directly.\n\n> A notebook is a place to think before you are sure.\n\n## What you can do\n- Write and format entries in Markdown\n- Filter by tags or search across titles and notes\n- Pin favourites and read entries in a clean modal"}],"comments":[]}</script>
 
 <script>
 (() => {
 "use strict";
-// Capture initial HTML source before DOM rendering mutates dynamic containers
-const SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML;
 const published = JSON.parse(document.getElementById("site-data").textContent);
 const KEY = "isha-notebook";
 const $ = s => document.querySelector(s);
@@ -428,22 +409,6 @@ async function importFiles(files){
   toast(`Added ${added} note${added===1?"":"s"}` + (bad.length ? `. Couldn't read: ${bad.join(", ")}` : ""));
 }
 
-// File download and site export helpers
-function download(name, text, type){
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], {type}));
-  a.download = name; document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-function exportSite(){
-  const data = { version: Date.now(), tagline: state.tagline, notes: state.notes, comments: state.comments };
-  const json = JSON.stringify(data).replace(/</g, "\\u003c");
-  const html = SOURCE.replace(/(<script type="application\/json" id="site-data">)[\s\S]*?(<\/script>)/, (_,a,b) => a + json + b);
-  download("index.html", html, "text/html");
-  toast("Exported. Upload index.html to your repository.");
-}
-
 // Event delegation for action buttons
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -489,17 +454,6 @@ document.addEventListener("click", e => {
       toast("Comment removed");
       break;
     }
-    case "export": exportSite(); break;
-    case "backup": download("notes-backup.json", JSON.stringify({notes: state.notes}, null, 2), "application/json"); toast("Notes backup downloaded"); break;
-    case "discard":
-      try { localStorage.removeItem(KEY); } catch {}
-      state.tagline = published.tagline ?? "A quiet space for notes, drafts, and things learned along the way.";
-      state.notes = copy(published.notes);
-      state.removed = [];
-      state.comments = copy(published.comments || []);
-      renderHeader(); renderNotes(); renderComments();
-      toast("Local edits discarded");
-      break;
   }
 });
 
