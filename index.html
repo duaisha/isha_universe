@@ -98,12 +98,13 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
 /* Starfield canvas and ambient nebula layers */
 #sky,.nebula{position:fixed;inset:0;z-index:-1;pointer-events:none}
 #sky{width:100%;height:100%}
-.nebula{z-index:-2;background:
+.nebula{inset:-10%;z-index:-2;animation:nebulaDrift 60s ease-in-out infinite alternate;will-change:transform;background:
   radial-gradient(55vmax 40vmax at 8% 12%,rgba(122,60,220,.34),transparent 70%),
   radial-gradient(45vmax 35vmax at 92% 26%,rgba(20,150,190,.24),transparent 70%),
   radial-gradient(50vmax 40vmax at 72% 92%,rgba(214,60,150,.22),transparent 70%),
   radial-gradient(70vmax 18vmax at 45% 55%,rgba(110,90,200,.14),transparent 70%)}
 .visitor #dropzone,.visitor .note footer button:not([data-act=open]),.visitor [data-act=del-comment]{display:none!important}
+@keyframes nebulaDrift{from{transform:translate3d(-2%,-1%,0) scale(1.02) rotate(0deg)}to{transform:translate3d(2.5%,1.5%,0) scale(1.12) rotate(4deg)}}
 @keyframes shimmer{to{background-position:250% 0}}
 @keyframes orbit{to{offset-distance:100%}}
 @media(max-width:760px){
@@ -112,7 +113,7 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
 }
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;scroll-behavior:auto!important}
-  h1 em,.orbit i{animation:none}
+  h1 em,.orbit i,.nebula{animation:none}
 }
 </style>
 </head>
@@ -578,51 +579,70 @@ pull();
 // Animated starfield and shooting star canvas
 const sky = $("#sky"), g = sky.getContext("2d");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-let W = 0, H = 0, stars = [], meteor = null;
+let W = 0, H = 0, stars = [], meteors = [], pointer = null, mx = 0, my = 0, tx = 0, ty = 0, last = 0;
+const TINTS = ["#ffffff","#ffffff","#cfe0ff","#ffe3b8","#e5ccff","#bfe9ff"];
 
+// Three depth layers: far stars are small and slow, near stars are bigger and faster.
 function size(){
   const r = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth; H = window.innerHeight;
   sky.width = Math.max(1, Math.round(W*r));
   sky.height = Math.max(1, Math.round(H*r));
   g.setTransform(r,0,0,r,0,0);
-  stars = Array.from({length: Math.min(420, Math.round(W*H/3200))}, () => ({
-    x: Math.random()*W,
-    y: Math.random()*H,
-    s: Math.random() ** 3 * 1.7 + .35,
-    p: Math.random()*6.3,
-    v: .4 + Math.random()*1.6,
-    c: ["#fff","#fff","#cfe0ff","#ffe3b8","#e5ccff"][Math.random()*5|0]
-  }));
+  const n = Math.min(520, Math.round(W*H/2800));
+  stars = Array.from({length: n}, () => {
+    const z = [.25, .55, 1][Math.random()*3|0];
+    return { x: Math.random()*W, y: Math.random()*H, z,
+      s: (Math.random() ** 3 * 1.1 + .35) * (.6 + z*.8),
+      p: Math.random()*6.3, v: .5 + Math.random()*2.2, c: TINTS[Math.random()*TINTS.length|0] };
+  });
   draw(0);
 }
 
+function spawnMeteor(t){
+  const fromTop = Math.random() < .7, ang = (Math.random()*.5 + .35) * (Math.random()<.5 ? 1 : -1) + Math.PI/2;
+  meteors.push({ x: fromTop ? Math.random()*W : (Math.random()<.5 ? -20 : W+20), y: fromTop ? -20 : Math.random()*H*.5,
+    dx: Math.cos(ang)*(520 + Math.random()*420), dy: Math.sin(ang)*(520 + Math.random()*420), t, life: .9 + Math.random()*.9 });
+}
+
 function draw(ms){
-  const t = ms/1000;
+  const t = ms/1000, dt = Math.min(.05, t - last || 0); last = t;
   g.clearRect(0,0,W,H);
+  // Pointer and scroll parallax, eased so it glides.
+  mx += (tx - mx) * Math.min(1, dt*3 + .02); my += (ty - my) * Math.min(1, dt*3 + .02);
+  const sy = window.scrollY || 0;
+  const pts = [];
   for (const s of stars) {
-    const y = ((s.y - t*s.s*2) % H + H) % H;
-    g.globalAlpha = .55 + .45*Math.sin(t*s.v + s.p);
+    const x = ((s.x + Math.sin(t*.15 + s.p)*6*s.z - mx*34*s.z) % W + W) % W;
+    const y = (((s.y - t*14*s.z - sy*.07*s.z) - my*34*s.z) % H + H) % H;
+    const tw = .5 + .5*Math.sin(t*s.v + s.p);
+    g.globalAlpha = (.35 + .65*tw) * (.55 + .45*s.z);
     g.fillStyle = s.c;
-    g.beginPath(); g.arc(s.x, y, s.s, 0, Math.PI*2); g.fill();
-    if (s.s > 1.5) {
-      g.globalAlpha *= .2;
-      g.beginPath(); g.arc(s.x, y, s.s*3.5, 0, Math.PI*2); g.fill();
+    g.beginPath(); g.arc(x, y, s.s*(.85 + .3*tw), 0, Math.PI*2); g.fill();
+    if (s.z === 1 && s.s > 1.1) {                       // soft glow and a little cross flare on the nearest bright stars
+      g.globalAlpha *= .22; g.beginPath(); g.arc(x, y, s.s*4, 0, Math.PI*2); g.fill();
+      g.globalAlpha = .35*tw; g.fillRect(x - s.s*5, y - .4, s.s*10, .8); g.fillRect(x - .4, y - s.s*5, .8, s.s*10);
+    }
+    if (s.z === 1) pts.push(x, y);
+  }
+  // Constellation lines between the pointer and nearby bright stars.
+  if (pointer && ms) {
+    g.lineWidth = .8; g.strokeStyle = "#c4a1ff";
+    for (let i = 0; i < pts.length; i += 2) {
+      const d = Math.hypot(pts[i]-pointer.x, pts[i+1]-pointer.y);
+      if (d < 150) { g.globalAlpha = (1 - d/150)*.8; g.beginPath(); g.moveTo(pointer.x, pointer.y); g.lineTo(pts[i], pts[i+1]); g.stroke(); }
     }
   }
-  if (!meteor && ms && Math.random() < .004) {
-    meteor = { x: Math.random()*W*.8 + W*.2, y: Math.random()*H*.4, t };
-  }
-  if (meteor) {
-    const a = t - meteor.t, x = meteor.x - a*600, y = meteor.y + a*300;
-    const line = g.createLinearGradient(x, y, x+140, y-70);
-    line.addColorStop(0,"#fff");
-    line.addColorStop(1,"rgba(160,130,255,0)");
-    g.globalAlpha = Math.max(0, 1 - a);
-    g.strokeStyle = line;
-    g.lineWidth = 2;
-    g.beginPath(); g.moveTo(x,y); g.lineTo(x+140,y-70); g.stroke();
-    if (a > 1) meteor = null;
+  // Shooting stars with fading trails.
+  if (ms && meteors.length < 3 && Math.random() < .012) spawnMeteor(t);
+  meteors = meteors.filter(m => t - m.t < m.life);
+  for (const m of meteors) {
+    const a = t - m.t, x = m.x + m.dx*a, y = m.y + m.dy*a, len = .14;
+    const grad = g.createLinearGradient(x, y, x - m.dx*len, y - m.dy*len);
+    grad.addColorStop(0, "#fff"); grad.addColorStop(.4, "rgba(190,170,255,.6)"); grad.addColorStop(1, "rgba(160,130,255,0)");
+    g.globalAlpha = Math.max(0, 1 - a/m.life); g.strokeStyle = grad; g.lineWidth = 2; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x - m.dx*len, y - m.dy*len); g.stroke();
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 1.8, 0, Math.PI*2); g.fill();
   }
   g.globalAlpha = 1;
 }
@@ -631,10 +651,17 @@ let frame;
 function loop(ms){ draw(ms); frame = requestAnimationFrame(loop); }
 function motion(){
   cancelAnimationFrame(frame);
-  meteor = null;
+  meteors = [];
   if (still.matches) draw(0);
   else frame = requestAnimationFrame(loop);
 }
+window.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  pointer = { x: e.clientX, y: e.clientY };
+  tx = e.clientX / W - .5; ty = e.clientY / H - .5;
+});
+document.documentElement.addEventListener("pointerleave", () => { pointer = null; tx = 0; ty = 0; });
+document.addEventListener("visibilitychange", () => { cancelAnimationFrame(frame); if (!document.hidden) motion(); });
 
 window.addEventListener("resize", size);
 still.addEventListener("change", motion);
