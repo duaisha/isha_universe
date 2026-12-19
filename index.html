@@ -105,6 +105,8 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
   radial-gradient(70vmax 18vmax at 45% 55%,rgba(110,90,200,.14),transparent 70%)}
 .visitor #dropzone,.visitor .note footer button:not([data-act=open]),.visitor [data-act=del-comment]{display:none!important}
 @keyframes nebulaDrift{from{transform:translate3d(-2%,-1%,0) scale(1.02) rotate(0deg)}to{transform:translate3d(2.5%,1.5%,0) scale(1.12) rotate(4deg)}}
+.pdfbox{margin:18px 0;color:var(--soft)}
+.pdfbox iframe{width:100%;height:65vh;border:1px solid var(--line);border-radius:14px;background:#fff}
 @keyframes shimmer{to{background-position:250% 0}}
 @keyframes orbit{to{offset-distance:100%}}
 @media(max-width:760px){
@@ -146,14 +148,14 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
     <!-- Drag-and-drop and quick text upload bar -->
     <div class="dropzone" id="dropzone" role="region" aria-label="Drop note files here">
       <div>
-        <strong>Drop .md, .txt, or .json notes here</strong>
+        <strong>Drop .md, .txt, .json or .pdf files here</strong>
         <span>Or pick files / paste raw text directly without editing HTML.</span>
       </div>
       <div class="row">
         <button type="button" class="primary" data-act="new-note">New note</button>
         <button type="button" data-act="paste-note">Paste raw note</button>
-        <button type="button" data-act="import">Upload .md / .txt / .json</button>
-        <input type="file" id="noteFile" accept=".md,.markdown,.txt,.json" multiple hidden>
+        <button type="button" data-act="import">Upload .md / .txt / .json / .pdf</button>
+        <input type="file" id="noteFile" accept=".md,.markdown,.txt,.json,.pdf,application/pdf" multiple hidden>
       </div>
     </div>
 
@@ -184,7 +186,7 @@ body>footer{text-align:center;padding:30px;color:var(--soft);font:italic 500 1.2
   </section>
 </main>
 
-<footer>Made with care · Isha Dua <span id="sync" style="font:400 .72rem var(--mono);font-style:normal"></span> <button type="button" class="small" data-act="connect" style="font-style:normal">drive</button></footer>
+<footer>Made with care · Isha Dua <span id="sync" style="font:400 .72rem var(--mono);font-style:normal"></span> <button type="button" class="small" data-act="backup" style="font-style:normal">backup</button> <button type="button" class="small" data-act="connect" style="font-style:normal">drive</button></footer>
 
 <dialog id="modal" aria-label="Dialog"></dialog>
 <div id="toast" role="status"></div>
@@ -200,7 +202,7 @@ const KEY = "isha-notebook", CFG = "isha-backend";
 // Google Drive backend (Apps Script web app). Owner token stays in this browser only.
 const cfg = (() => { try { return JSON.parse(localStorage.getItem(CFG)) || {}; } catch { return {}; } })();
 const API = cfg.api || published.api || "", TOKEN = cfg.token || "";
-let synced = !API, pushTimer;
+let synced = !API, pushTimer, persistWarn = false;
 document.body.classList.toggle("visitor", !!API && !TOKEN);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -249,7 +251,7 @@ async function call(action, payload){
 function push(){
   if (!API || !TOKEN || !synced) return;
   clearTimeout(pushTimer); status("saving to Drive…");
-  pushTimer = setTimeout(() => call("saveNotes", { notes: state.notes }).then(() => status("saved to Drive ✓"), e => { status("not saved ✗"); toast("Drive save failed: " + e.message); }), 700);
+  pushTimer = setTimeout(() => call("saveNotes", { notes: state.notes.filter(n => !n.pdf || n.pdf.id).map(n => n.pdf ? { ...n, pdf: { id: n.pdf.id, name: n.pdf.name, size: n.pdf.size } } : n) }).then(() => status("saved to Drive ✓"), e => { status("not saved ✗"); toast("Drive save failed: " + e.message); }), 700);
 }
 async function pull(){
   if (!API) return;
@@ -267,14 +269,25 @@ async function pull(){
   } catch (e) { status("Drive unreachable"); toast("Couldn't reach Google Drive. Showing the published copy."); }
 }
 
+// Visible warning when this browser will not keep data (private window, blocked storage, or a preview pane).
+function showBanner(){
+  if ($("#keepWarn")) return;
+  const d = document.createElement("div"); d.id = "keepWarn"; d.setAttribute("role","alert");
+  d.style.cssText = "position:sticky;top:0;z-index:30;background:#ffd27a;color:#2a1b3d;padding:10px 16px;font:600 .85rem var(--body);text-align:center";
+  d.innerHTML = 'This browser is not keeping your data, so it will be lost on refresh. Open the site in a normal browser tab, or connect Google Drive. <button type="button" class="small" data-act="backup" style="color:#2a1b3d;border-color:#2a1b3d">Download backup</button>';
+  document.body.prepend(d);
+}
+try { localStorage.setItem("isha-probe","1"); localStorage.removeItem("isha-probe"); } catch { persistWarn = true; }
+try { navigator.storage?.persist?.(); } catch {}
 // Persist current state to localStorage
 function save(){
   push();
+  persistWarn = false;
   try {
     localStorage.setItem(KEY, JSON.stringify({ base: published.version, ...state }));
     return true;
   } catch {
-    toast("Couldn't save in this browser. Export now to keep your changes.");
+    persistWarn = true; showBanner();
     return false;
   }
 }
@@ -334,7 +347,7 @@ function renderNotes(){
     return `<article class="card lift note" style="--c:${color}" data-id="${esc(n.id)}">
       <div class="meta">${n.pinned ? "📌 Pinned · " : ""}${esc(n.date)}</div>
       <h3><button type="button" data-act="open">${esc(n.title)}</button></h3>
-      <p>${esc(text.slice(0,130))}${text.length>130?"…":""}</p>
+      <p>${n.pdf ? "📄 " + esc(n.pdf.name) + " · " + fmtSize(n.pdf.size || 0) : esc(text.slice(0,130)) + (text.length>130 ? "…" : "")}</p>
       <div class="row">${n.tags.map(t=>`<span class="chip">#${esc(t)}</span>`).join("")}</div>
       <footer>
         <button type="button" class="small primary" data-act="open">Read</button>
@@ -395,7 +408,8 @@ function pasteNoteModal(){
 }
 
 function reader(n){
-  show(`<div class="meta">${esc(n.date)} ${n.tags.map(t=>"#"+esc(t)).join(" ")}</div><h2>${esc(n.title)}</h2><div class="prose">${md(n.body)}</div><button type="button" data-act="close">Close</button>`);
+  show(`<div class="meta">${esc(n.date)} ${n.tags.map(t=>"#"+esc(t)).join(" ")}</div><h2>${esc(n.title)}</h2>${n.pdf ? '<div class="pdfbox" id="pdfBox">Loading PDF…</div>' : ""}<div class="prose">${md(n.body)}</div><button type="button" data-act="close">Close</button>`);
+  if (n.pdf) loadPdf(n.pdf);
 }
 
 // Note import helpers (.md, .markdown, .txt, .json)
@@ -422,10 +436,39 @@ function parseRawTextNote(rawText, explicitTitle, tagsInput){
   return toNote({ title, body, tags: cleanTags(tagsInput) }, "Quick note");
 }
 
+const MAX_PDF = 10*1024*1024, MAX_LOCAL_PDF = 1.5*1024*1024;
+const fmtSize = b => b >= 1048576 ? (b/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(b/1024))+" KB";
+// A PDF becomes a note with an attachment. With Drive connected the file is stored in Drive; otherwise small PDFs are kept in this browser.
+async function addPdf(f){
+  if (f.size > MAX_PDF) throw new Error("over 10 MB");
+  const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(f); });
+  const pdf = { name: f.name, size: f.size };
+  if (API && TOKEN) { status("uploading PDF…"); pdf.id = (await call("uploadPdf", { name: f.name, content: b64 })).id; status("connected to Drive ✓"); }
+  else if (!API && f.size <= MAX_LOCAL_PDF) pdf.data = b64;
+  else throw new Error(API ? "owner login needed" : "connect Google Drive for PDFs over 1.5 MB");
+  state.notes.push({ id: uid(), title: f.name.replace(/\.[^.]+$/,""), body: "", tags: ["pdf"], pinned: false, date: today(), pdf });
+}
+async function loadPdf(p){
+  const box = $("#pdfBox"); if (!box) return;
+  try {
+    let b64 = p.data;
+    if (!b64) {
+      if (!API || !p.id) throw 0;
+      const j = await (await fetch(API + (API.includes("?") ? "&" : "?") + "action=pdf&id=" + encodeURIComponent(p.id))).json();
+      if (!j.ok) throw 0; b64 = j.data;
+    }
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    if (!$("#pdfBox")) { URL.revokeObjectURL(url); return; }
+    box.innerHTML = `<iframe src="${url}" title="${esc(p.name)}"></iframe><p class="row" style="margin-top:10px"><a class="btn small" href="${url}" target="_blank" rel="noopener">Open in new tab</a><a class="btn small" href="${url}" download="${esc(p.name)}">Download</a></p>`;
+  } catch { box.textContent = "Couldn't load this PDF."; }
+}
 async function importFiles(files){
   let added = 0; const bad = [];
   for (const f of files) {
     try {
+      if (/\.pdf$/i.test(f.name)) { await addPdf(f); added++; continue; }
       const text = await f.text(), name = f.name.replace(/\.[^.]+$/,"");
       let items;
       if (/\.json$/i.test(f.name)) {
@@ -437,10 +480,10 @@ async function importFiles(files){
       }
       if (!items.length) throw new Error("Empty note import");
       state.notes.push(...items); added += items.length;
-    } catch { bad.push(f.name); }
+    } catch (e) { bad.push(f.name + (e && e.message ? " (" + e.message + ")" : "")); }
   }
   save(); renderNotes();
-  if (API && TOKEN) for (const f of files) f.text().then(c => call("archive", { name: f.name, content: c })).catch(() => {});
+  if (API && TOKEN) for (const f of files.filter(x => !/\.pdf$/i.test(x.name))) f.text().then(c => call("archive", { name: f.name, content: c })).catch(() => {});
   toast(`Added ${added} note${added===1?"":"s"}` + (bad.length ? `. Couldn't read: ${bad.join(", ")}` : ""));
 }
 
@@ -451,6 +494,7 @@ document.addEventListener("click", e => {
   const note = state.notes.find(n => n.id === id);
   switch (b.dataset.act) {
     case "close": closeModal(); break;
+    case "backup": { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ notes: state.notes.filter(n => !n.pdf || n.pdf.data || n.pdf.id) }, null, 2)], { type: "application/json" })); a.download = "isha-notes-backup.json"; document.body.append(a); a.click(); a.remove(); toast("Backup downloaded. Upload it later to restore."); break; }
     case "connect": show(`<h2>Google Drive</h2><form id="connectForm">
       <label for="cUrl">Web app URL (ends in /exec)</label><input id="cUrl" value="${esc(API)}" placeholder="https://script.google.com/macros/s/…/exec">
       <label for="cTok">Owner token (only needed to edit; stays in this browser)</label><input id="cTok" type="password" value="${esc(TOKEN)}" autocomplete="off">
@@ -574,6 +618,7 @@ $("#noteFile").addEventListener("change", e => { importFiles([...e.target.files]
 renderHeader();
 renderNotes();
 renderComments();
+if (persistWarn) showBanner();
 pull();
 
 // Animated starfield and shooting star canvas

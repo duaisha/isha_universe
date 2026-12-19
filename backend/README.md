@@ -19,4 +19,8 @@
 
 ## API
 - `GET <url>?action=data` returns `{ notes, comments }`.
-- `POST <url>` (text/plain JSON): `addComment` (public); `saveNotes`, `deleteComment`, `archive` (owner token required).
+- `GET <url>?action=pdf&id=<id>` returns the base64 of a PDF attached to a note (public, only files in the `pdfs` folder).
+- `POST <url>` (text/plain JSON): `addComment` (public); `saveNotes`, `deleteComment`, `archive`, `uploadPdf` (owner token required).
+
+## PDFs
+Upload a `.pdf` on the site (owner only). It is stored in the `pdfs` folder of your Drive folder, up to 10 MB each, and appears as a note with an embedded viewer. **After pasting this updated `Code.gs`, redeploy: Deploy → Manage deployments → Edit → New version.**

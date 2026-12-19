@@ -3,11 +3,12 @@
  * Deploy as a Web app: Execute as "Me", Who has access "Anyone". See README.md.
  *
  * Public:  GET  ?action=data           -> { notes, comments }
+ *          GET  ?action=pdf&id=<id>   -> { name-less base64 } of a PDF attached to a note
  *          POST {action:"addComment"}  -> adds a comment (rate limited)
- * Owner:   POST {action:"saveNotes" | "deleteComment" | "archive", token}
+ * Owner:   POST {action:"saveNotes" | "deleteComment" | "archive" | "uploadPdf", token}
  */
 var FOLDER_NAME = "Isha Universe Data";
-var MAX_COMMENTS = 2000, MAX_NOTES = 500, COMMENTS_PER_HOUR = 40;
+var MAX_COMMENTS = 2000, MAX_NOTES = 500, COMMENTS_PER_HOUR = 40, MAX_PDF_BASE64 = 14000000; // about 10 MB of PDF
 
 /** Run once from the editor. Creates the Drive folder and your secret owner token. */
 function setup() {
@@ -22,6 +23,7 @@ function setup() {
 
 function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) || "data";
+  if (action === "pdf") return getPdf_(e.parameter.id);
   if (action !== "data") return json_({ ok: false, error: "unknown action" });
   return json_({ ok: true, notes: readJson_("notes.json", null), comments: readJson_("comments.json", []) });
 }
@@ -37,6 +39,7 @@ function doPost(e) {
       case "saveNotes": requireOwner_(body); return saveNotes_(body);
       case "deleteComment": requireOwner_(body); return deleteComment_(body);
       case "archive": requireOwner_(body); return archive_(body);
+      case "uploadPdf": requireOwner_(body); return uploadPdf_(body);
       default: return json_({ ok: false, error: "unknown action" });
     }
   } catch (err) {
@@ -82,6 +85,7 @@ function saveNotes_(b) {
       body: String(n.body == null ? "" : n.body).slice(0, 200000),
       tags: (Array.isArray(n.tags) ? n.tags : []).slice(0, 20).map(function (t) { return clean_(t, 40); }).filter(Boolean),
       pinned: n.pinned === true,
+      pdf: n.pdf && /^[\w-]{8,40}$/.test(String(n.pdf.id)) ? { id: String(n.pdf.id), name: clean_(n.pdf.name, 200) || "document.pdf", size: Number(n.pdf.size) || 0 } : undefined,
       date: /^\d{4}-\d\d-\d\d$/.test(n.date) ? n.date : Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd")
     };
   });
@@ -104,6 +108,26 @@ function archive_(b) {
   if (!name || content.length > 1000000) throw new Error("File missing or too large.");
   subFolder_("uploads").createFile(Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd-HHmmss") + " " + name, content, MimeType.PLAIN_TEXT);
   return json_({ ok: true });
+}
+
+/** Stores a PDF (sent as base64) in the "pdfs" folder under a random id. */
+function uploadPdf_(b) {
+  var content = String(b.content == null ? "" : b.content);
+  if (!content || content.length > MAX_PDF_BASE64) throw new Error("PDF missing or larger than 10 MB.");
+  var bytes = Utilities.base64Decode(content);
+  if (!(bytes[0] === 37 && bytes[1] === 80 && bytes[2] === 68 && bytes[3] === 70)) throw new Error("That file is not a PDF.");
+  var id = Utilities.getUuid().replace(/-/g, "").slice(0, 24);
+  subFolder_("pdfs").createFile(Utilities.newBlob(bytes, "application/pdf", id + ".pdf"));
+  return json_({ ok: true, id: id });
+}
+
+/** Public read of a PDF by its random id. Only files inside the pdfs folder can be read. */
+function getPdf_(id) {
+  id = String(id || "");
+  if (!/^[\w-]{8,40}$/.test(id)) return json_({ ok: false, error: "bad id" });
+  var it = subFolder_("pdfs").getFilesByName(id + ".pdf");
+  if (!it.hasNext()) return json_({ ok: false, error: "not found" });
+  return json_({ ok: true, data: Utilities.base64Encode(it.next().getBlob().getBytes()) });
 }
 
 // ---- helpers ----
