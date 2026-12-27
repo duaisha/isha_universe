@@ -8,6 +8,9 @@
  * Owner:   POST {action:"saveNotes" | "deleteComment" | "archive" | "uploadPdf", token}
  */
 var FOLDER_NAME = "Isha Universe Data";
+// Optional: store everything inside an existing Drive folder. Paste the folder link or its ID between the quotes,
+// e.g. "https://drive.google.com/drive/folders/1AbC...". Leave empty to create a folder called FOLDER_NAME.
+var DRIVE_FOLDER = "";
 var MAX_COMMENTS = 2000, MAX_NOTES = 500, COMMENTS_PER_HOUR = 40, MAX_PDF_BASE64 = 14000000; // about 10 MB of PDF
 
 /** Run once from the editor. Creates the Drive folder and your secret owner token. */
@@ -139,6 +142,8 @@ function clean_(v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u0
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function getFolder_() {
   var props = PropertiesService.getScriptProperties(), id = props.getProperty("FOLDER_ID");
+  var chosen = (String(DRIVE_FOLDER).match(/[-\w]{25,}/) || [""])[0];
+  if (chosen) { var f0 = DriveApp.getFolderById(chosen); if (id !== chosen) props.setProperty("FOLDER_ID", chosen); return f0; }
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
   var f = DriveApp.createFolder(FOLDER_NAME);
   props.setProperty("FOLDER_ID", f.getId());

@@ -8,6 +8,8 @@
 3. Run the function `setup`, approve the permissions, and copy the OWNER TOKEN from the Execution log.
 4. Deploy → New deployment → Web app: Execute as Me, access Anyone. Copy the URL ending in `/exec`.
 
+**Use your own Drive folder (optional):** at the top of `Code.gs`, paste the folder link between the quotes in `var DRIVE_FOLDER = "";`. Everything is then stored inside that folder.
+
 ## Connect the site
 1. In `index.html`, find `<script type="application/json" id="site-data">{"api":"",` and put the `/exec` URL between the empty quotes. Commit. This lets every visitor read notes and post comments.
 2. Open the site, click **drive** in the footer, paste the URL and your owner token, then **Connect**. This is only for you; the token stays in your browser.
